@@ -1,0 +1,21 @@
+name: Bug report
+description: A measurement or report is wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the command you ran and the output you got.
+    validations:
+      required: true
+  - type: textarea
+    id: clip
+    attributes:
+      label: Clip details
+      description: Duration, resolution, fps, codec (ffprobe output if you have it). Do not upload private footage.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: CanonCut, Python, ffmpeg, OS
