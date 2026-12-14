@@ -22,6 +22,11 @@ is built around the workflow that actually holds identity:
 Everything runs locally through ffmpeg/ffprobe. No uploads, no API keys, no
 accounts. Your unreleased footage never leaves your machine.
 
+![Contact sheet example: reference beside first, middle and last frames of a generated shot](docs/assets/contact-sheet-example.jpg)
+
+*One shot from a real three-shot pack: reference, first, middle and last
+frame side by side. Identity drift is visible at a glance.*
+
 ## Install
 
 Requires Python 3.10+ and ffmpeg (which provides `ffmpeg` and `ffprobe`).
