@@ -188,29 +188,43 @@ def detect_spans(
 def extract_frame(clip: Path, at: float, out: Path) -> Path:
     ffmpeg = require_tool("ffmpeg")
     out.parent.mkdir(parents=True, exist_ok=True)
-    proc = run(
-        [
-            ffmpeg,
-            "-hide_banner",
-            "-loglevel",
-            "error",
-            "-ss",
-            f"{at:.3f}",
-            "-i",
-            str(clip),
-            "-frames:v",
-            "1",
-            "-q:v",
-            "3",
-            "-y",
-            str(out),
-        ]
-    )
-    if proc.returncode != 0 or not out.exists():
-        raise CanonCutError(
-            f"Could not extract frame at {at:.2f}s from {clip}: {proc.stderr.strip()}"
+    # Container duration can exceed the last video frame's timestamp
+    # (common in AI-generator exports), so seeking to duration-0.05 may
+    # land past the final frame and write nothing. Step back until a
+    # frame actually lands.
+    last_err = ""
+    for back in (0.0, 0.25, 0.5, 1.0, 2.0):
+        t = max(0.0, at - back)
+        proc = run(
+            [
+                ffmpeg,
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-ss",
+                f"{t:.3f}",
+                "-i",
+                str(clip),
+                "-frames:v",
+                "1",
+                # Limited-range YUV sources (common from AI video tools)
+                # make the mjpeg encoder refuse frames; normalise first.
+                "-vf",
+                "format=yuvj420p",
+                "-q:v",
+                "3",
+                "-y",
+                str(out),
+            ]
         )
-    return out
+        if proc.returncode == 0 and out.exists() and out.stat().st_size > 0:
+            return out
+        last_err = proc.stderr.strip()
+        if t == 0.0:
+            break
+    raise CanonCutError(
+        f"Could not extract frame at {at:.2f}s from {clip}: {last_err}"
+    )
 
 
 def frame_times(duration: float) -> list[tuple[str, float]]:
